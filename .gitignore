@@ -1,0 +1,86 @@
+# ---------------------------------------------------------------------------
+# Secrets
+# ---------------------------------------------------------------------------
+.env
+**/.env
+**/.env.*
+!**/.env.example
+
+# ---------------------------------------------------------------------------
+# Python / editor / OS noise
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+*.swp
+
+# ---------------------------------------------------------------------------
+# LaTeX build litter. Published PDFs live under Exposition/ (not ignored).
+# ---------------------------------------------------------------------------
+**/.build/
+**/.build-logs/
+**/.figure-library/
+**/*.aux
+**/*.bbl
+**/*.blg
+**/*.fdb_latexmk
+**/*.fls
+**/*.log
+**/*.nav
+**/*.out
+**/*.snm
+**/*.synctex.gz
+**/*.toc
+**/*.vrb
+**/*.xdv
+**/*.latexmk.out
+**/.publish.lock
+**/.publish.log
+
+# ---------------------------------------------------------------------------
+# Generated workspace trees.
+#
+# Authored deliverables stay tracked: *.completed.md, *.manifest.json, *.tex,
+# *.cram.tex, *.practice.tex, *.prior-digest.md, *.paper-hints.md. Only build
+# debris and debug probes are ignored.
+# ---------------------------------------------------------------------------
+Output/**/*.pdf
+Output/**/*.png
+Output/**/*.manifest.debug.txt
+Output/**/esc_test.json
+Output/**/_escape_probe.json
+Output/**/fig-test.*
+Output/.figure-templates.catalog.txt
+Output/**/*.manifest.pretty.json
+
+Vam/Output/**/*.pdf
+Vam/Output/**/*.png
+Vam/Output/**/*.manifest.debug.txt
+Vam/Output/**/esc_test.json
+Vam/Output/**/_escape_probe.json
+Vam/Output/**/fig-test.*
+Vam/Output/.figure-templates.catalog.txt
+Vam/Output/**/*.manifest.pretty.json
+
+# One-off debugging scripts (kept out of the history).
+**/scripts/_tmp_dbg_fig*.py
+**/scripts/tmp_crop.sh
+**/samples/tex/
+
+# Redundant archive of Exposition/.
+Exposition.zip
+
+# GPD tool runtime state.
+GPD/*.lock
+
+# ---------------------------------------------------------------------------
+# OpenCode runtime (installed dependencies, generated lock/package files)
+# ---------------------------------------------------------------------------
+**/.opencode/node_modules/
+**/.opencode/package.json
+**/.opencode/package-lock.json
+**/.opencode/bun.lock
+**/.opencode/.gitignore

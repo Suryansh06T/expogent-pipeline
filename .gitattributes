@@ -1,0 +1,10 @@
+# Normalise text sources to LF; keep binary assets out of diff/merge machinery.
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.zip binary

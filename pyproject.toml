@@ -1,0 +1,14 @@
+# Tooling configuration only; this repository is not an installable package.
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+extend-exclude = [
+  ".git",
+  ".opencode",
+  "Output",
+  "Vam",
+  "Exposition",
+  "Notes",
+  "Questions",
+  "GPD",
+]
