@@ -1,0 +1,42 @@
+% figstyle.tex -- shared figure styling for the note-completion pipeline.
+%
+% Single source of truth for the figure look: the package set, the palette and
+% the reusable TikZ styles. It is included by compile_pdf.sh *before*
+% preamble.tex (so the palette is defined before the chapter styling uses it),
+% inlined by check_figure.py in its standalone wrapper, and mirrored by
+% scripts/figstyle.py for the matplotlib/pgf "python" engine. Keep the palette
+% hex values here and in figstyle.py in sync.
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,angles,quotes,calc,positioning,shapes.geometric}
+\usepackage{tikz-cd}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{quantikz}
+
+% ---------- palette ----------
+\definecolor{navy}{HTML}{1B2A4A}
+\definecolor{teal}{HTML}{0E6E6E}
+\definecolor{amber}{HTML}{9A6A0A}
+\definecolor{slate}{HTML}{3D4759}
+\definecolor{plum}{HTML}{5B3A62}
+\definecolor{paper}{HTML}{FCFBF8}
+\definecolor{rule}{HTML}{D8D2C4}
+
+% ---------- reusable TikZ styles ----------
+% A small, consistent vocabulary the figure agent can lean on so every figure
+% shares the same weight, corners and accent colours.
+\tikzset{
+  nc/.style={
+    draw=navy, thick, fill=paper, rounded corners=2pt,
+    inner sep=5pt, font=\small, align=center,
+  },
+  nchighlight/.style={
+    draw=teal!70!black, thick, fill=teal!12, rounded corners=2pt,
+    inner sep=5pt, font=\small, align=center,
+  },
+  ncaccent/.style={draw=teal, thick},
+  ncarrow/.style={-{Latex[length=2.2mm]}, thick, draw=slate},
+  nclabel/.style={font=\small\itshape, color=slate, inner sep=2pt},
+  nclegend/.style={draw=rule, thin, fill=paper},
+}

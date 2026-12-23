@@ -1,0 +1,174 @@
+% preamble.tex -- injected into the pandoc-generated .tex for the PDF pass.
+%
+% Design layer for the note-completion pipeline. pandoc's default template has
+% already loaded xcolor, geometry, amsmath/amssymb, lmodern and defined
+% \tightlist by the time this file is included; the document class (report,
+% 11pt) and the A4 paper option are supplied on the pandoc command line by
+% compile_pdf.sh. This file therefore only *restyles*: palette, fonts, headers,
+% section formatting, and the tcolorbox theorem environments that back the
+% Obsidian callouts.
+
+% ---------- fonts & math ----------
+% The reference design uses newpxtext/newpxmath (Palatino clone). Those are not
+% installed here; mathpazo is the closest available Palatino text+math match and
+% is pdflatex-compatible.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{mathtools}
+\usepackage{etoolbox}
+
+% ---------- layout ----------
+\geometry{top=2.8cm,bottom=2.8cm,left=2.6cm,right=2.6cm,headheight=22pt}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+% tikz/tikz-cd/pgfplots/quantikz and the shared palette live in figstyle.tex,
+% which compile_pdf.sh includes before this file (and check_figure.py inlines).
+\usepackage{adjustbox}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{theorems,skins,breakable}
+
+% ---------- colors ----------
+% Palette is defined in figstyle.tex (navy/teal/amber/slate/plum/paper/rule).
+
+\pagecolor{paper}
+\color{black!88}
+
+% ---------- section styling ----------
+\titleformat{\chapter}[display]
+  {\normalfont\Huge\bfseries\color{navy}}
+  {\filright\Large\scshape\color{navy!70}\chaptertitlename\ \thechapter}
+  {8pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{28pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{navy!85}}{\thesubsection}{0.7em}{}
+
+% ---------- headers/footers ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rule}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\small\itshape\color{slate}\leftmark}
+\fancyhead[R]{\small\itshape\color{slate}\ifdefempty{\ncCourse}{}{\ncCourse}}
+\fancyfoot[C]{\small\color{slate}\thepage}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+
+% ---------- title-page metadata (overridden by the generated meta.tex) ------
+\providecommand{\ncCourse}{}
+\providecommand{\ncTitle}{}
+\providecommand{\ncSubtitle}{}
+\providecommand{\ncNoteId}{}
+\providecommand{\ncDate}{\today}
+
+% ---------- theorem-style boxes (shared numbering within chapter) ----------
+\newtcbtheorem[number within=chapter]{definitionbox}{Definition}%
+{enhanced,breakable,before={\needspace{3\baselineskip}},colback=teal!5,colframe=teal!75!black,coltitle=white,
+ fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,left=6pt,right=6pt,
+ top=4pt,bottom=4pt,
+ attach boxed title to top left={yshift=-2mm,xshift=3mm},
+ boxed title style={colback=teal!75!black,sharp corners,boxrule=0pt}}
+{def}
+
+\newtcbtheorem[use counter from=definitionbox]{theorembox}{Theorem}%
+{enhanced,breakable,before={\needspace{3\baselineskip}},colback=navy!5,colframe=navy!85!black,coltitle=white,
+ fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,left=6pt,right=6pt,
+ top=4pt,bottom=4pt,
+ attach boxed title to top left={yshift=-2mm,xshift=3mm},
+ boxed title style={colback=navy!85!black,sharp corners,boxrule=0pt}}
+{thm}
+
+\newtcbtheorem[use counter from=definitionbox]{lemmabox}{Lemma}%
+{enhanced,breakable,before={\needspace{3\baselineskip}},colback=slate!6,colframe=slate!80!black,coltitle=white,
+ fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,left=6pt,right=6pt,
+ top=4pt,bottom=4pt,
+ attach boxed title to top left={yshift=-2mm,xshift=3mm},
+ boxed title style={colback=slate!80!black,sharp corners,boxrule=0pt}}
+{lem}
+
+\newtcbtheorem[use counter from=definitionbox]{remarkbox}{Remark}%
+{enhanced,breakable,before={\needspace{3\baselineskip}},colback=amber!8,colframe=amber!70!black,coltitle=white,
+ fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,left=6pt,right=6pt,
+ top=4pt,bottom=4pt,
+ attach boxed title to top left={yshift=-2mm,xshift=3mm},
+ boxed title style={colback=amber!70!black,sharp corners,boxrule=0pt}}
+{rem}
+
+\newtcbtheorem[use counter from=definitionbox]{axiombox}{Axiom}%
+{enhanced,breakable,before={\needspace{3\baselineskip}},colback=plum!6,colframe=plum!70!black,coltitle=white,
+ fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,left=6pt,right=6pt,
+ top=4pt,bottom=4pt,
+ attach boxed title to top left={yshift=-2mm,xshift=3mm},
+ boxed title style={colback=plum!70!black,sharp corners,boxrule=0pt}}
+{axm}
+
+\newtcbtheorem[use counter from=definitionbox]{exercisebox}{Exercise}%
+{enhanced,breakable,before={\needspace{3\baselineskip}},colback=black!4,colframe=black!55,coltitle=white,
+ fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,left=6pt,right=6pt,
+ top=4pt,bottom=4pt,
+ attach boxed title to top left={yshift=-2mm,xshift=3mm},
+ boxed title style={colback=black!55,sharp corners,boxrule=0pt}}
+{ex}
+
+\newtcbtheorem[use counter from=definitionbox]{solutionbox}{Solution}%
+{enhanced,breakable,before={\needspace{3\baselineskip}},colback=teal!4,colframe=teal!55!black,coltitle=white,
+ fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,left=6pt,right=6pt,
+ top=4pt,bottom=4pt,
+ attach boxed title to top left={yshift=-2mm,xshift=3mm},
+ boxed title style={colback=teal!55!black,sharp corners,boxrule=0pt}}
+{sol}
+
+\newtcbtheorem[use counter from=definitionbox]{examplebox}{Example}%
+{enhanced,breakable,before={\needspace{3\baselineskip}},colback=black!3,colframe=black!45,coltitle=white,
+ fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,left=6pt,right=6pt,
+ top=4pt,bottom=4pt,
+ attach boxed title to top left={yshift=-2mm,xshift=3mm},
+ boxed title style={colback=black!45,sharp corners,boxrule=0pt}}
+{exa}
+
+\newtcbtheorem[use counter from=definitionbox]{counterexamplebox}{Counterexample}%
+{enhanced,breakable,before={\needspace{3\baselineskip}},colback=plum!5,colframe=plum!70!black,coltitle=white,
+ fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,left=6pt,right=6pt,
+ top=4pt,bottom=4pt,
+ attach boxed title to top left={yshift=-2mm,xshift=3mm},
+ boxed title style={colback=plum!70!black,sharp corners,boxrule=0pt}}
+{cex}
+
+% ---------- proof environment ----------
+% Unnumbered and visually separate from the statement box: a proof is not a
+% numbered theorem-style result, so it renders as plain proof text rather than
+% a tcolorbox. The md2tex filter maps the 'proof' callout type here.
+\newenvironment{proof}{\par\needspace{3\baselineskip}\smallskip\noindent\textbf{\color{navy}Proof.}\ }%
+{\hfill\ensuremath{\blacksquare}\par\smallskip}
+
+% ---------- chapter-level boxes ----------
+\newtcolorbox{prereq}{
+  enhanced,breakable,before={\needspace{3\baselineskip}},colback=black!4,colframe=black!35,coltitle=black,
+  fonttitle=\bfseries\scshape,sharp corners=downhill,boxrule=0.5pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,
+  title=Prerequisites}
+
+\newtcolorbox{lookahead}{
+  enhanced,breakable,before={\needspace{3\baselineskip}},colback=plum!6,colframe=plum!70!black,coltitle=white,
+  fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  title=Looking ahead}
+
+% ---------- misc ----------
+\setlist[itemize]{itemsep=2pt,topsep=2pt}
+\renewcommand{\arraystretch}{1.35}
+\raggedbottom
+
+% hyperref is loaded by pandoc after this file and its template emits
+% \hypersetup{hidelinks,...}, which cannot be undone by a later \hypersetup.
+% compile_pdf.sh therefore rewrites that one option in the generated .tex to
+% turn on colored links (see the "Colored hyperlinks" post-pass).

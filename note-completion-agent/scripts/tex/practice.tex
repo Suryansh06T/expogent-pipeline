@@ -1,0 +1,27 @@
+% practice.tex -- assembled document template.
+%
+% scripts/build_practice.py fills the %%...%% placeholders below and writes
+% the result to Output/<SUBJECT>/<SUBJECT>-practice.tex; that write is then
+% compiled by scripts/compile_cramsheet.sh into the published PDF at
+% Exposition/<SUBJECT>/<SUBJECT>01.pdf. The preamble is inlined (not \input)
+% so the generated .tex is standalone.
+\documentclass[11pt,a4paper]{article}
+
+%%PRACTICE_PREAMBLE%%
+
+\renewcommand{\ncSubject}{%%PRACTICE_SUBJECT%%}
+\renewcommand{\ncSetLabel}{%%PRACTICE_LABEL%%}
+\renewcommand{\ncDate}{%%PRACTICE_DATE%%}
+
+\begin{document}
+
+\practicecover
+\clearpage
+
+{\hypersetup{linkcolor=navy}\tableofcontents}
+\practicelegend
+\clearpage
+
+%%PRACTICE_BODY%%
+
+\end{document}

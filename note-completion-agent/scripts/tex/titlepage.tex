@@ -1,0 +1,44 @@
+% titlepage.tex -- template inserted via pandoc --include-before-body, i.e.
+% after \begin{document} and before the table of contents. The metadata macros
+% (\ncNoteId, \ncCourse, \ncTitle, \ncSubtitle, \ncDate) are defined in
+% preamble.tex and overridden by the generated meta.tex. Course/subtitle lines
+% are omitted cleanly when the manifest does not supply them.
+%
+% compile_pdf.sh substitutes the title-figure placeholder below with a figure
+% drawn from the exposition (seeded by the chapter stem, see
+% scripts/pick_title_figure.py) and writes the result next to the other build
+% files before pandoc runs.
+
+\begin{titlepage}
+\thispagestyle{empty}
+\hypersetup{pageanchor=false}
+\begin{center}
+\vspace*{1.2cm}
+
+\ifdefempty{\ncNoteId}{}{%
+  {\scshape\LARGE\color{teal}\ncNoteId}\\[4pt]%
+}
+\ifdefempty{\ncCourse}{}{%
+  {\scshape\Large\color{slate}\ncCourse}\\[4pt]%
+}
+\ifboolexpr{ test {\ifdefempty{\ncNoteId}} and test {\ifdefempty{\ncCourse}} }%
+  {}{\color{rule}\rule{7cm}{0.6pt}\\[1.4cm]}%
+
+{\Huge\bfseries\color{navy}\ncTitle\par}
+\vspace{1.4cm}
+
+%%NC_TITLE_FIGURE%%
+
+\vspace{1.6cm}
+\ifdefempty{\ncSubtitle}{}{%
+  \begin{minipage}{0.82\textwidth}
+  \centering\large\itshape\color{slate}\ncSubtitle
+  \end{minipage}%
+}
+
+\vfill
+{\small\color{slate} Compiled and completed from handwritten lecture notes}\\[2pt]
+{\small\color{slate} \ncDate}
+\end{center}
+\hypersetup{pageanchor=true}
+\end{titlepage}

@@ -1,0 +1,297 @@
+% practice_preamble.tex -- design layer for the per-subject Practice Set PDF.
+%
+% Inlined by scripts/build_practice.py into the assembled
+% Output/<SUBJECT>/<SUBJECT>-practice.tex (so that .tex stays standalone,
+% matching the chapter and cramsheet pipelines) and compiled by
+% scripts/compile_cramsheet.sh into Exposition/<SUBJECT>/<SUBJECT>01.pdf.
+%
+% A practice set is a one-column, exam-oriented document: one exposition per
+% banner, each carrying a run of questions followed by a single "Solutions"
+% block (one restated, fully worked solution per question). The table of
+% contents is the exposition-wise index, with every question listed beneath its
+% exposition.
+%
+% Each question carries two independent markers: a difficulty key that drives
+% the box colour (teal/amber/plum) and an importance level (1-3) shown as a
+% letter grade (S / A / B, S = most important).
+% Colour conveys difficulty and the grade conveys importance, so the coding
+% remains readable in black and white; a legend under the index explains both.
+%
+% The look reuses the shared palette (navy/teal/amber/slate/plum/paper/rule)
+% from tex/figstyle.tex and the callout styling of the original
+% Output/cm-midterm-practice/solutions.tex.
+
+% ---------- fonts & math ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage{adjustbox}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+
+% ---------- layout ----------
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.5cm,right=2.5cm,headheight=22pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{theorems,skins,breakable}
+
+% ---------- palette (Exposition: figstyle.tex) ----------
+\definecolor{navy}{HTML}{1B2A4A}
+\definecolor{teal}{HTML}{0E6E6E}
+\definecolor{amber}{HTML}{9A6A0A}
+\definecolor{slate}{HTML}{3D4759}
+\definecolor{plum}{HTML}{5B3A62}
+\definecolor{paper}{HTML}{FCFBF8}
+\definecolor{rule}{HTML}{D8D2C4}
+
+\pagecolor{paper}
+\color{black!88}
+
+% ---------- metadata (overridden by build_practice.py) ----------
+\providecommand{\ncSubject}{}
+\providecommand{\ncSetLabel}{Practice Set}
+\providecommand{\ncDate}{\today}
+\renewcommand{\contentsname}{Exposition index}
+
+% ---------- exposition banner + index counter ----------
+% Each exposition (chapter) is a full-width banner and contributes a numbered
+% entry to the table of contents, which therefore doubles as the exposition
+% index (number \textperiodcentered\ stem \textperiodcentered\ title).
+\newcounter{practiceexp}
+% Question and solution counters, both reset at every exposition so that
+% Question i and Solution i share a number within a chapter.
+\newcounter{pqnum}
+\newcounter{psnum}
+\setcounter{pqnum}{0}
+\setcounter{psnum}{0}
+
+% ---------- difficulty (colour) + importance (letter grade) coding ----------
+% Difficulty keys map to the shared palette (via \csname, no extra packages);
+% importance is an integer 1-3 rendered as a letter grade (3->S, 2->A, 1->B).
+% Keeping the two channels orthogonal means the difficulty colour and the
+% importance grade never compete, and either survives alone.
+\newcommand{\practicelevelcolor}[1]{\csname pracdiff-#1-color\endcsname}
+\expandafter\def\csname pracdiff-foundational-color\endcsname{teal}
+\expandafter\def\csname pracdiff-standard-color\endcsname{amber}
+\expandafter\def\csname pracdiff-challenging-color\endcsname{plum}
+
+\newcommand{\practicelevelname}[1]{\csname pracdiff-#1-name\endcsname}
+\expandafter\def\csname pracdiff-foundational-name\endcsname{Foundational}
+\expandafter\def\csname pracdiff-standard-name\endcsname{Standard}
+\expandafter\def\csname pracdiff-challenging-name\endcsname{Challenging}
+
+% Importance grade letter for level 1-3: B, A, S (S = most important),
+% displayed in parentheses as (B), (A), (S).
+\newcommand{\pracgradename}[1]{\ifcase#1\or B\or A\or S\fi}
+\newcommand{\pracgrade}[2]{{\color{#1}\bfseries(\pracgradename{#2})}}
+
+% Marker used in index entries: coloured square (difficulty) + grade letter.
+\newcommand{\pracmark}[2]{%
+  \textcolor{\practicelevelcolor{#1}}{$\blacksquare$}\,%
+  \pracgrade{slate}{#2}\ \ignorespaces}
+
+\newcommand{\practicebadge}[1]{%
+  \tikz[baseline=(practicebadge.base)]{%
+    \node[circle,draw=rule,line width=0.5pt,fill=paper,text=navy,
+          inner sep=0pt,minimum size=1.35em,font=\bfseries\scriptsize]
+          (practicebadge) {#1};}}
+
+\newtcolorbox{practicebanner}{%
+  enhanced,breakable=false,
+  colback=navy,colframe=navy!85!black,
+  boxrule=0.6pt,arc=1pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  before skip=10pt,after skip=4pt,
+}
+
+\newcommand{\practiceexposition}[2]{%
+  \par\needspace{7\baselineskip}%
+  \refstepcounter{practiceexp}%
+  \setcounter{pqnum}{0}%
+  \setcounter{psnum}{0}%
+  \phantomsection\label{practice:#1}%
+  \addcontentsline{toc}{section}{%
+    \protect\numberline{\thepracticeexp}\texorpdfstring{#1}{#1}\ \textperiodcentered\ #2}%
+  \begin{practicebanner}%
+    {\color{amber}\bfseries\large\thepracticeexp}\hspace{8pt}%
+    {\color{white}\bfseries\scshape\normalsize #1\ \textperiodcentered\ #2}%
+  \end{practicebanner}%
+  \markboth{\texorpdfstring{#1}{#1}\ \textperiodcentered\ #2}{}%
+  \par\vspace{2pt}%
+}
+
+% ---------- question / solution blocks ----------
+% Each exposition contributes two blocks: all of its questions, then a single
+% "Solutions" block holding one solution per question. Every solution opens by
+% restating its problem (\problem), so the solution block is readable without
+% flipping back to the questions.
+
+% Both boxes take three arguments: (topic, difficulty, importance). The frame,
+% tint and title bar use the difficulty colour; the title spells out the
+% difficulty word and shows the importance grade.
+
+\newtcolorbox{pqbox}[3]{%
+  enhanced,breakable,
+  before={\needspace{3\baselineskip}},
+  colback=\practicelevelcolor{#2}!4,colframe=\practicelevelcolor{#2}!85!black,
+  coltitle=white,
+  fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  attach boxed title to top left={yshift=-2mm,xshift=3mm},
+  boxed title style={colback=\practicelevelcolor{#2}!85!black,
+                     sharp corners,boxrule=0pt},
+  title={Question \thepqnum\ \textperiodcentered\ #1\ \textperiodcentered\ %
+         \practicelevelname{#2}\ \pracgrade{paper}{#3}}
+}
+
+\newtcolorbox{psbox}[3]{%
+  enhanced,breakable,
+  before={\needspace{3\baselineskip}},
+  colback=\practicelevelcolor{#2}!4,colframe=\practicelevelcolor{#2}!85!black,
+  coltitle=white,
+  fonttitle=\bfseries,sharp corners=downhill,boxrule=0.6pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  attach boxed title to top left={yshift=-2mm,xshift=3mm},
+  boxed title style={colback=\practicelevelcolor{#2}!85!black,
+                     sharp corners,boxrule=0pt},
+  title={Solution \thepsnum\ \textperiodcentered\ #1\ \textperiodcentered\ %
+         \practicelevelname{#2}\ \pracgrade{paper}{#3}}
+}
+
+% Each question is also written to the table of contents as a subsection, so
+% the index lists every question beneath its exposition with a coloured
+% difficulty square, its importance grade and its number.
+\newenvironment{practicequestion}[3]{%
+  \refstepcounter{pqnum}%
+  \phantomsection
+  \addcontentsline{toc}{subsection}{%
+    \protect\pracmark{#2}{#3}%
+    Q\thepqnum\ \textperiodcentered\ #1}%
+  \begin{pqbox}{#1}{#2}{#3}%
+}{%
+  \end{pqbox}%
+}
+
+% Divider heading + container opening a chapter's solution block.
+\newenvironment{practicesolutions}{%
+  \par\needspace{4\baselineskip}\vspace{8pt}%
+  {\color{navy}\bfseries\scshape Solutions}\hspace{6pt}%
+  {\color{rule}\hrulefill}\par\vspace{4pt}%
+}{%
+  \par}
+
+\newenvironment{practicesolution}[3]{%
+  \refstepcounter{psnum}%
+  \begin{psbox}{#1}{#2}{#3}%
+}{%
+  \end{psbox}%
+}
+
+% Restated problem statement that opens a solution.
+\newcommand{\problem}[1]{%
+  \par\smallskip\noindent
+  {\color{slate}\rule[-2.4pt]{2.4pt}{1.3em}}\hspace{5pt}%
+  \textbf{\color{navy}Problem.}\space\itshape #1\par\smallskip}
+
+% A labelled phase inside a solution.
+\newcommand{\step}[1]{%
+  \par\smallskip\noindent\textbf{\color{navy}#1.}\space}
+
+% A boxed-free final-answer line (safe inside the breakable solution box).
+\newcommand{\finalanswer}[1]{%
+  \par\vspace{3pt}\noindent
+  {\color{teal}\rule[-2.4pt]{2.4pt}{1.3em}}\hspace{5pt}%
+  \textbf{Final answer:}\space #1\par}
+
+% ---------- section styling (unused in the body except for the index) ----------
+\setcounter{secnumdepth}{0}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{navy}}{}{0em}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+
+\titlecontents{section}[2.6em]
+  {\addvspace{4pt}\small}
+  {\hspace*{-2.6em}\llap{\practicebadge{\thecontentslabel}}\hspace{1.9em}}
+  {}
+  {\hfill{\color{rule}\titlerule*[0.4em]{.}}\ \color{navy}\textbf{\thecontentspage}}
+
+% Question entries: indented beneath their exposition, preceded by the
+% difficulty square and importance grade baked into the entry text.
+\setcounter{tocdepth}{2}
+\titlecontents{subsection}[4.6em]
+  {\addvspace{1pt}\small}
+  {}
+  {}
+  {\hfill{\color{rule}\titlerule*[0.4em]{.}}\ \color{slate}\thecontentspage}
+
+% Legend for the two coding channels, printed under the index.
+\newcommand{\practicelegend}{%
+  \par\vspace{3pt}\noindent
+  {\small\color{slate}%
+   \textbf{Difficulty}\ \textcolor{teal}{$\blacksquare$}~foundational\ \textperiodcentered\ %
+   \textcolor{amber}{$\blacksquare$}~standard\ \textperiodcentered\ %
+   \textcolor{plum}{$\blacksquare$}~challenging\hfill
+   \textbf{Importance}\ \pracgrade{slate}{3} \textperiodcentered\ \pracgrade{slate}{2} \textperiodcentered\ \pracgrade{slate}{1}}%
+  \par\vspace{4pt}%
+}
+
+% ---------- headers / footers ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{rule}\hrule height \headrulewidth}}
+\fancyhead[L]{\small\itshape\color{slate}\leftmark}
+\fancyhead[R]{\small\itshape\color{slate}\ncSubject\ \textperiodcentered\ \ncSetLabel}
+\fancyfoot[C]{\small\color{slate}\thepage}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+% ---------- misc ----------
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=2pt}
+\renewcommand{\arraystretch}{1.35}
+\raggedbottom
+
+% ---------- cover ----------
+\newcommand{\practicecover}{%
+  \begin{titlepage}%
+  \thispagestyle{empty}%
+  \hypersetup{pageanchor=false}%
+  \begin{center}%
+  \vspace*{1.6cm}%
+  {\scshape\LARGE\color{teal}\ncSetLabel}\\[6pt]%
+  {\scshape\Large\color{slate}\ncSubject}\\[6pt]%
+  {\color{rule}\rule{7cm}{0.6pt}}\\[1.6cm]%
+  {\Huge\bfseries\color{navy}Practice Problems\\[4pt] with Full Solutions\par}%
+  \vspace{1.4cm}%
+  \begin{tikzpicture}[scale=0.95]
+    \draw[->,slate,thick] (-2.15,0)--(2.15,0);
+    \draw[->,slate,thick] (0,-1.55)--(0,1.55);
+    \draw[navy,thick]  (0,0) ellipse (1.65 and 1.08);
+    \draw[teal,thick]  (0,0) ellipse (1.10 and 0.72);
+    \draw[amber,thick] (0,0) ellipse (0.55 and 0.36);
+  \end{tikzpicture}%
+  \vspace{1.4cm}%
+  \begin{minipage}{0.82\textwidth}%
+  \centering\large\itshape\color{slate}%
+  Exam-oriented problems drawn from the course expositions,\\ each with a
+  complete, step-by-step solution.%
+  \end{minipage}%
+  \vfill%
+  {\small\color{slate}\ncDate}\\[2pt]%
+  \end{center}%
+  \hypersetup{pageanchor=true}%
+  \end{titlepage}%
+}
+
+% ---------- hyperref last, with colored links ----------
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=teal,
+            bookmarksnumbered=true]{hyperref}
