@@ -1,3 +1,4 @@
 # Development-only tooling. The pipeline itself uses the Python standard library
 # plus external binaries documented in README.md.
-ruff>=0.12,<1
+# Pinned because newer ruff releases enable rules this codebase does not target.
+ruff==0.12.0
