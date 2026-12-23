@@ -1,0 +1,2 @@
+# DeepSeek API key (never commit the real .env).
+.env

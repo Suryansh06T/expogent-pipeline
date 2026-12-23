@@ -1,0 +1,117 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "provider": {
+    "deepseek": {
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "https://api.deepseek.com",
+        "apiKey": "{env:DEEPSEEK_API_KEY}"
+      },
+      "models": {
+        "deepseek-v4-pro": {
+          "interleaved": { "field": "reasoning_content" }
+        },
+        "deepseek-flash": {
+          "interleaved": { "field": "reasoning_content" },
+          "limit": { "context": 131072, "output": 65536 },
+          "variants": {
+            "low": { "reasoningEffort": "low" },
+            "medium": { "reasoningEffort": "medium" },
+            "high": { "reasoningEffort": "high" },
+            "max": { "reasoningEffort": "max" }
+          }
+        }
+      }
+    }
+  },
+
+  "mcp": {
+    "gpd-conventions": { "enabled": false },
+    "gpd-errors": { "enabled": false },
+    "gpd-patterns": { "enabled": false },
+    "gpd-protocols": { "enabled": false },
+    "gpd-skills": { "enabled": false },
+    "gpd-state": { "enabled": false },
+    "gpd-verification": { "enabled": false }
+  },
+
+  "default_agent": "cramsheet",
+
+  "model": "deepseek/deepseek-flash",
+  "small_model": "deepseek/deepseek-flash",
+
+  "agent": {
+    "cramsheet": {
+      "description": "Standalone entry point for building (or updating) one subject's exam-oriented formula-chart PDF. A thin scheduler: it plans which chapter fragments are missing/stale, delegates extraction to note-cram and whole-subject consolidation to note-cram-curator, then runs the deterministic assembler and compiler. It writes no content itself (edit is denied).",
+      "mode": "primary",
+      "model": "deepseek/deepseek-flash",
+      "prompt": "{file:./prompts/cramsheet-orchestrator.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "python3 scripts/*.py *": "allow",
+          "bash scripts/compile_cramsheet.sh *": "allow",
+          "wc -c *": "allow",
+          "mkdir -p *": "allow"
+        },
+        "task": {
+          "*": "deny",
+          "note-cram": "allow",
+          "note-cram-curator": "allow"
+        },
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+
+    "note-cram": {
+      "description": "Distills ONE finished chapter into an exam-oriented LaTeX cramsheet fragment: the formulas and few-line facts a student needs on a formula sheet, chosen by exam importance (informed by the chapter's practice questions and the subject's past-paper digest) and grouped so similar results sit together. Writes only its assigned .cram.tex fragment and self-checks it with check_cramsheet.py.",
+      "mode": "subagent",
+      "hidden": true,
+      "model": "deepseek/deepseek-flash",
+      "options": { "thinking": { "type": "disabled" } },
+      "prompt": "{file:./prompts/cram.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": {
+          "*": "deny",
+          "python3 scripts/check_cramsheet.py *": "allow"
+        },
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+
+    "note-cram-curator": {
+      "description": "Consolidates every chapter fragment of ONE subject into a single curated cramsheet body: removes cross-chapter duplicates and near-duplicates, keeps the most exam-important statement of each result, merges logically related facts into shared groups, and orders the exposition for coherent study progression. Writes only the curated subject fragment and self-checks it with check_cramsheet.py.",
+      "mode": "subagent",
+      "hidden": true,
+      "model": "deepseek/deepseek-flash",
+      "options": { "thinking": { "type": "disabled" } },
+      "prompt": "{file:./prompts/cram-curator.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": {
+          "*": "deny",
+          "python3 scripts/check_cramsheet.py *": "allow"
+        },
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    }
+  }
+}
