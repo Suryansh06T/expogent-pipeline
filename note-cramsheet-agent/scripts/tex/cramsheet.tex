@@ -1,0 +1,34 @@
+% cramsheet.tex -- assembled document template.
+%
+% scripts/build_cramsheet.py fills the %%...%% placeholders below and writes
+% the result to Output/<SUBJECT>/<SUBJECT>-cramsheet.tex; that write is then
+% compiled by scripts/compile_cramsheet.sh into the published PDF at
+% Exposition/<SUBJECT>/<SUBJECT>00.pdf. The preamble is inlined (not \input) so
+% the generated .tex is standalone.
+\documentclass[9pt,a4paper]{extarticle}
+
+%%CRAMSHEET_PREAMBLE%%
+
+\renewcommand{\ncSubject}{%%CRAMSHEET_SUBJECT%%}
+\renewcommand{\ncDate}{%%CRAMSHEET_DATE%%}
+\renewcommand{\ncDocTitle}{%%CRAMSHEET_TITLE%%}
+\renewcommand{\ncDocSubtitle}{%%CRAMSHEET_SUBTITLE%%}
+\renewcommand{\ncDocSource}{%%CRAMSHEET_SOURCE%%}
+\renewcommand{\ncDocShort}{%%CRAMSHEET_SHORT%%}
+
+\begin{document}
+
+\cramcover
+\clearpage
+
+{\hypersetup{linkcolor=navy}\tableofcontents}
+
+%%CRAMSHEET_FRONT%%
+
+\clearpage
+\begin{multicols}{2}
+
+%%CRAMSHEET_BODY%%
+
+\end{multicols}
+\end{document}

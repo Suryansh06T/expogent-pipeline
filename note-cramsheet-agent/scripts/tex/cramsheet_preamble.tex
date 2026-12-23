@@ -1,0 +1,259 @@
+% cramsheet_preamble.tex -- design layer for the per-subject Cramsheet PDF.
+%
+% Inlined by scripts/build_cramsheet.py into the assembled
+% Output/<SUBJECT>/<SUBJECT>-cramsheet.tex (so that .tex stays standalone,
+% matching the chapter pipeline) and compiled by scripts/compile_cramsheet.sh
+% into Exposition/<SUBJECT>/<SUBJECT>00.pdf.
+%
+% A cramsheet is a compact, two-column formula chart: one exposition per
+% section (so the generated index is exposition-wise), one theme per
+% subsection, one formula per box.
+%
+% The look is a restrained "adventurer's field guide": a faint parchment
+% texture, a brass/ochre accent, vectorian ornaments on the cover and theme
+% rules, and index-card entry boxes -- while keeping the shared palette
+% (navy/teal/amber/slate/plum/paper/rule) in sync with the chapter pipeline
+% (see tex/figstyle.tex). Decoration is deliberately kept off the body text so
+% the dense math stays legible. All assets (pgfornament's vectorian family,
+% pifont dingbats, tcolorbox's crinklepaper.png) ship with the installed
+% packages, so the generated .tex remains self-contained.
+
+% ---------- fonts & math ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{mathtools}
+\usepackage{adjustbox}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+\sloppy
+\usepackage{amssymb}
+\usepackage{etoolbox}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+
+% ---------- decoration ----------
+\usepackage{graphicx}
+\usepackage{eso-pic}
+\usepackage{tikz}
+\usepackage{pgfornament}
+\usepackage{pifont}
+\usepackage{titletoc}
+
+% ---------- layout ----------
+\usepackage[a4paper,margin=1.4cm,top=1.5cm,bottom=1.7cm,headheight=20pt]{geometry}
+
+% ---------- colors (shared palette + cramsheet accents) ----------
+\definecolor{navy}{HTML}{1B2A4A}
+\definecolor{teal}{HTML}{0E6E6E}
+\definecolor{amber}{HTML}{9A6A0A}
+\definecolor{slate}{HTML}{3D4759}
+\definecolor{plum}{HTML}{5B3A62}
+\definecolor{paper}{HTML}{FCFBF8}
+\definecolor{rule}{HTML}{D8D2C4}
+\definecolor{brass}{HTML}{B08D57}
+\definecolor{brassdark}{HTML}{8A6A3B}
+\definecolor{parchment}{HTML}{F3EAD3}
+\definecolor{ink}{HTML}{1A1A1A}
+% Exam-importance accents. Fills stay pale so the dense math remains readable;
+% the frame, title rule and title text carry the priority signal.
+\definecolor{cramred}{HTML}{A23B2A}
+\definecolor{cramredfill}{HTML}{FBECE9}
+\definecolor{cramgold}{HTML}{B07A12}
+\definecolor{cramgoldfill}{HTML}{FFF6DE}
+\definecolor{cramgreen}{HTML}{3D7A4B}
+\definecolor{cramgreenfill}{HTML}{EDF5EE}
+
+\pagecolor{paper}
+\color{ink}
+
+% ---------- faint parchment texture (behind every page) ----------
+\newcommand{\cramparchment}{%
+  \put(0,0){\begin{tikzpicture}
+    \node[opacity=0.28,inner sep=0,anchor=south west] at (0,0)
+      {\includegraphics[width=\paperwidth,height=\paperheight]{crinklepaper.png}};
+  \end{tikzpicture}}}
+\AddToShipoutPictureBG{\cramparchment}
+
+% ---------- compact spacing ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.25}
+\setlist[itemize]{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
+\setlength{\columnsep}{12pt}
+\setlength{\columnseprule}{0.3pt}
+\def\columnseprulecolor{\color{rule}}
+
+% ---------- metadata (overridden by build_cramsheet.py) ----------
+\providecommand{\ncSubject}{}
+\providecommand{\ncDate}{\today}
+\providecommand{\ncDocTitle}{Formula Cramsheet}
+\providecommand{\ncDocSubtitle}{Field Notes \textperiodcentered\ Exam Reference}
+\providecommand{\ncDocSource}{Compiled from handwritten lecture notes}
+\providecommand{\ncDocShort}{Cramsheet}
+\renewcommand{\contentsname}{Exposition index}
+
+% ---------- small ornaments ----------
+% A circled number, used for the exposition seal (brass on slate) and the
+% index (brassdark on paper). Kept robust: a plain tikz node, no chains.
+\newcommand{\cramsealbanner}[1]{%
+  \tikz[baseline=(cramseal.base)]{%
+    \node[circle,draw=brass,line width=0.6pt,fill=slate!90!black,text=brass,
+          inner sep=0pt,minimum size=1.5em,font=\bfseries\small] (cramseal) {#1};}}
+\newcommand{\cramseal}[1]{%
+  \tikz[baseline=(cramseal.base)]{%
+    \node[circle,draw=brass,line width=0.5pt,fill=paper,text=brassdark,
+          inner sep=0pt,minimum size=1.35em,font=\bfseries\scriptsize] (cramseal) {#1};}}
+
+% ---------- headers / footers (single brass band, no page border) ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{%
+  {\color{brass}\hrule height 0.9pt}}
+\fancyhead[L]{\small\itshape\color{slate}\ncDocShort}
+\fancyhead[R]{\small\itshape\color{slate}\ncSubject}
+\fancyfoot[C]{\footnotesize\color{brass}\ding{117}\ \color{slate}\thepage\ \color{brass}\ding{117}}
+
+% ---------- exposition counter + banner ----------
+% Each exposition (chapter) is a full-width banner inside the two-column body,
+% and contributes a numbered entry to the table of contents, which therefore
+% doubles as the exposition-wise index.
+\newcounter{cramexp}
+
+\newtcolorbox{crambanner}{%
+  enhanced,breakable=false,
+  colback=slate,colframe=brass,
+  boxrule=0.6pt,arc=1pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  before skip=6pt,after skip=3pt,
+}
+
+\newcommand{\cramexposition}[2]{%
+  \par\needspace{7\baselineskip}%
+  \refstepcounter{cramexp}%
+  \phantomsection\label{cram:#1}%
+  \addcontentsline{toc}{section}{\protect\numberline{\thecramexp}\texorpdfstring{#1}{#1}\ \textperiodcentered\ #2}%
+  \begin{crambanner}%
+    \cramsealbanner{\thecramexp}\hspace{7pt}%
+    {\color{white}\bfseries\scshape\normalsize #1\ \textperiodcentered\ #2}%
+  \end{crambanner}%
+  \par\vspace{1pt}%
+}
+
+% A theme inside an exposition: small-caps heading, then a brass rule ending
+% in a small open-diamond ornament.
+\newcommand{\cramgroup}[1]{%
+  \par\needspace{3\baselineskip}%
+  \vspace{4pt}%
+  {\color{brassdark}\bfseries\small\scshape\MakeUppercase{#1}}%
+  \hspace{6pt}{\color{brass!85}\leaders\hrule height 0.5pt\hfill}%
+  \hspace{3pt}{\color{brass}\ding{70}}\par\vspace{2pt}%
+}
+
+% One formula / concise fact. The body is the (display) math; an optional
+% \cramnote{...} inside adds a one-line clarification. Rendered as a small
+% index card: pale fill behind a double hairline, a starred title.
+%
+% The curated end-sem revision sheet recolours each card by exam importance:
+%   cramentrymust  -- red    -- reproduce cold; directly examined/prerequisite
+%   cramentrymod   -- gold   -- know the result and when to use it
+%   cramentrygen   -- green  -- general awareness / derivation detail
+% The plain cramentry stays brass for neutral front matter.
+\tcbset{
+  cramcard/.style={
+    enhanced,breakable=false,
+    colback=paper,colframe=brass!75!black,
+    borderline={0.3pt}{-2pt}{brass!45},
+    boxrule=0.5pt,arc=1.5pt,
+    left=6pt,right=6pt,top=4pt,bottom=4pt,
+    before skip=3.5pt,after skip=3.5pt,
+    fonttitle=\bfseries\small\scshape\color{brassdark},
+    colbacktitle=paper,coltitle=brassdark,
+    titlerule=0.5pt,titlerule style={brass!70},
+    fontupper=\small,
+  },
+  crammust/.style={
+    colback=cramredfill,colframe=cramred,
+    borderline={0.3pt}{-2pt}{cramred!35},
+    fonttitle=\bfseries\small\scshape\color{cramred!85!black},
+    colbacktitle=cramredfill,coltitle=cramred!85!black,
+    titlerule style={cramred!60},
+  },
+  crammod/.style={
+    colback=cramgoldfill,colframe=cramgold,
+    borderline={0.3pt}{-2pt}{cramgold!35},
+    fonttitle=\bfseries\small\scshape\color{cramgold!85!black},
+    colbacktitle=cramgoldfill,coltitle=cramgold!85!black,
+    titlerule style={cramgold!60},
+  },
+  cramgen/.style={
+    colback=cramgreenfill,colframe=cramgreen,
+    borderline={0.3pt}{-2pt}{cramgreen!35},
+    fonttitle=\bfseries\small\scshape\color{cramgreen!85!black},
+    colbacktitle=cramgreenfill,coltitle=cramgreen!85!black,
+    titlerule style={cramgreen!60},
+  },
+}
+\newtcolorbox{cramentry}[1]{cramcard,
+  title={\textcolor{brass}{\ding{71}}\ #1}}
+\newtcolorbox{cramentrymust}[1]{cramcard,crammust,
+  title={\textcolor{cramred}{\ding{71}}\ #1}}
+\newtcolorbox{cramentrymod}[1]{cramcard,crammod,
+  title={\textcolor{cramgold}{\ding{71}}\ #1}}
+\newtcolorbox{cramentrygen}[1]{cramcard,cramgen,
+  title={\textcolor{cramgreen}{\ding{71}}\ #1}}
+
+\newcommand{\cramnote}[1]{%
+  \par\vspace{1.5pt}{\footnotesize\itshape\color{slate}\textcolor{brass}{\ding{43}}\,#1}%
+}
+
+% ---------- exposition index (titletoc) ----------
+% Style the index title only (\section is otherwise unused in the body).
+\titleformat{\section}
+  {\normalfont\Large\bfseries\scshape\color{brassdark}}{}{0pt}{}
+  [\vspace{-3pt}{\color{brass}\rule{4.5cm}{0.8pt}}]
+\titlespacing*{\section}{0pt}{0pt}{14pt}
+
+\titlecontents{section}[2.6em]
+  {\addvspace{4pt}\small}
+  {\hspace*{-2.6em}\llap{\cramseal{\thecontentslabel}}\hspace{1.9em}}
+  {}
+  {\hfill{\color{brass!80}\titlerule*[0.4em]{.}}\ \color{brassdark}\textbf{\thecontentspage}}
+
+% ---------- cover ----------
+\newcommand{\cramcover}{%
+  \thispagestyle{empty}%
+  \begin{center}%
+  \begin{tcolorbox}[enhanced,
+      colback=paper,colframe=brass,boxrule=1pt,
+      borderline={0.3pt}{-3pt}{brass!55},arc=2pt,
+      width=0.86\textwidth,height=0.80\textheight,
+      valign=center,halign=center,
+      left=16pt,right=16pt,top=16pt,bottom=16pt]
+    {\color{brass}\pgfornament[width=4cm]{52}}\par\vspace{10pt}
+    {\scshape\large\color{brassdark}\ncDocTitle}\par\vspace{3pt}
+    {\scshape\small\color{slate}\ncDocSubtitle}\par\vspace{14pt}
+    {\color{brass}\rule{6cm}{0.8pt}}\par\vspace{8pt}
+    {\Huge\bfseries\color{slate}\ncSubject\par}\vspace{8pt}
+    {\color{brass}\rule{6cm}{0.8pt}}\par\vspace{14pt}
+    {\color{brass}\pgfornament[width=5cm]{88}}\par\vspace{10pt}
+    {\large\itshape\color{slate}\ncDate}\par\vspace{22pt}
+    {\color{brass}\pgfornament[width=3cm]{75}}\par\vspace{6pt}
+    {\small\scshape\color{slate}\ncDocSource}
+  \end{tcolorbox}%
+  \end{center}%
+}
+
+% ---------- hyperref last, with colored links ----------
+\usepackage[colorlinks=true,linkcolor=brassdark,citecolor=brassdark,urlcolor=brassdark,
+            bookmarksnumbered=true]{hyperref}
