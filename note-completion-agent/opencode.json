@@ -1,0 +1,320 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "provider": {
+    "deepseek": {
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "https://api.deepseek.com",
+        "apiKey": "{env:DEEPSEEK_API_KEY}"
+      },
+      "models": {
+        "deepseek-v4-pro": {
+          "interleaved": { "field": "reasoning_content" }
+        },
+        "deepseek-flash": {
+          "interleaved": { "field": "reasoning_content" },
+          "limit": { "context": 131072, "output": 65536 },
+          "variants": {
+            "low": { "reasoningEffort": "low" },
+            "medium": { "reasoningEffort": "medium" },
+            "high": { "reasoningEffort": "high" },
+            "max": { "reasoningEffort": "max" }
+          }
+        }
+      }
+    }
+  },
+
+  "mcp": {
+    "gpd-conventions": { "enabled": false },
+    "gpd-errors": { "enabled": false },
+    "gpd-patterns": { "enabled": false },
+    "gpd-protocols": { "enabled": false },
+    "gpd-skills": { "enabled": false },
+    "gpd-state": { "enabled": false },
+    "gpd-verification": { "enabled": false }
+  },
+
+  "default_agent": "note-completion",
+
+  "model": "deepseek/deepseek-flash",
+  "small_model": "deepseek/deepseek-flash",
+
+  "agent": {
+    "note-completion": {
+      "description": "Primary entry point for the raw-notes -> textbook chapter (-> PDF) pipeline. A scheduler that derives paths, runs the deterministic validators, and delegates reading and content generation to subagents (planner, writer, ingest, figure, pdf, visual, practice). It may make targeted repairs and run maintenance itself (edit is allowed) while keeping large sources out of its context and preferring re-delegation over rewriting.",
+      "mode": "primary",
+      "model": "deepseek/deepseek-flash",
+      "options": { "thinking": { "type": "disabled" } },
+      "prompt": "{file:./prompts/orchestrator.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": {
+          "*": "deny",
+          "python3 scripts/*.py *": "allow",
+          "python3 tools/*.py *": "allow",
+          "bash scripts/compile_pdf.sh *": "allow",
+          "bash scripts/compile_cramsheet.sh *": "allow",
+          "bash scripts/render_pdf.sh *": "allow",
+          "pandoc *": "allow",
+          "xelatex *": "allow",
+          "latexmk *": "allow",
+          "cat *.log": "allow",
+          "ls *": "allow",
+          "git status*": "allow",
+          "git diff*": "allow",
+          "wc -c *": "allow",
+          "mkdir -p *": "allow"
+        },
+        "task": {
+          "*": "deny",
+          "note-planner": "allow",
+          "note-writer": "allow",
+          "note-ingest": "allow",
+          "note-figure": "allow",
+          "note-pdf": "allow",
+          "note-visual": "allow",
+          "note-practice": "allow",
+          "note-paper-scout": "allow",
+          "note-practice-pdf": "allow",
+          "explore": "allow",
+          "general": "allow"
+        },
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+
+    "practice": {
+      "description": "Standalone entry point for building (or updating) one subject's practice problem set PDF (questions with fully worked solutions). A thin scheduler: it plans which chapter fragments are missing/stale, optionally distills past question papers, delegates generation to note-practice, then runs the deterministic assembler and compiler. It writes no content itself (edit is denied).",
+      "mode": "primary",
+      "model": "deepseek/deepseek-flash",
+      "prompt": "{file:./prompts/practice-orchestrator.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "python3 scripts/*.py *": "allow",
+          "bash scripts/compile_cramsheet.sh *": "allow",
+          "bash scripts/render_pdf.sh *": "allow",
+          "wc -c *": "allow",
+          "mkdir -p *": "allow"
+        },
+        "task": {
+          "*": "deny",
+          "note-practice": "allow",
+          "note-paper-scout": "allow",
+          "note-practice-pdf": "allow"
+        },
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+
+    "note-planner": {
+      "description": "Reads the raw notes (and the prior completed chapter, for continuity) in full and writes the structured completion manifest JSON to its assigned path. Self-checks the file with the deterministic validator/normalizer (no other shell access) and never returns the manifest in its final message -- only a one-line status.",
+      "mode": "subagent",
+      "hidden": true,
+      "model": "deepseek/deepseek-flash",
+      "variant": "high",
+      "prompt": "{file:./prompts/planner.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": {
+          "*": "deny",
+          "python3 scripts/normalize_manifest.py *": "allow",
+          "python3 scripts/validate_manifest.py *": "allow"
+        },
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+
+    "note-ingest": {
+      "description": "Transcribes a scanned/handwritten PDF (rendered page images) into a faithful, highly detailed markdown transcript of the raw notes. Multimodal (DeepSeek V4 Flash). Writes only its assigned output file; never cleans or corrects the source content.",
+      "mode": "subagent",
+      "hidden": true,
+      "model": "deepseek/deepseek-flash",
+      "variant": "low",
+      "prompt": "{file:./prompts/ingest.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": "deny",
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+
+    "note-pdf": {
+      "description": "Repairs a failed PDF/LaTeX compile: reads the compiler log, patches the offending block in the markdown, and re-runs the compile script. Bash access is allow-listed to the compile toolchain only.",
+      "mode": "subagent",
+      "hidden": true,
+      "model": "deepseek/deepseek-flash",
+      "prompt": "{file:./prompts/pdf-notes.txt}",
+      "permission": {
+        "read": "allow",
+        "edit": "allow",
+        "bash": {
+          "*": "deny",
+          "bash scripts/compile_pdf.sh *": "allow",
+          "pandoc *": "allow",
+          "xelatex *": "allow",
+          "latexmk *": "allow",
+          "cat *.log": "allow"
+        },
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+
+    "note-figure": {
+      "description": "Designs the chapter's figures as compilable LaTeX (tikz/tikz-cd/quantikz/pgfplots) or, when most efficient, as matplotlib/networkx scripts built into LaTeX by build_figure.py. Consults a source page only for correct labels/notation; does not copy its layout. Multimodal (DeepSeek V4 Flash). Writes only its assigned figure files.",
+      "mode": "subagent",
+      "hidden": true,
+      "model": "deepseek/deepseek-flash",
+      "options": { "thinking": { "type": "disabled" } },
+      "prompt": "{file:./prompts/figure.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": {
+          "*": "deny",
+          "python3 scripts/build_figure.py *": "allow",
+          "python3 scripts/check_figure.py *": "allow"
+        },
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+
+    "note-writer": {
+      "description": "Writes exactly one manifest section to its Obsidian markdown file. Builds its own per-section brief by running scripts/section_prompt.py, then writes the file and self-checks it with scripts/check_section.py. Returns only a one-line confirmation; never sees the full manifest or other sections.",
+      "mode": "subagent",
+      "hidden": true,
+      "model": "deepseek/deepseek-flash",
+      "variant": "low",
+      "prompt": "{file:./prompts/writer.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": {
+          "*": "deny",
+          "python3 scripts/section_prompt.py *": "allow",
+          "python3 scripts/check_section.py *": "allow"
+        },
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+
+    "note-visual": {
+      "description": "Post-compile visual layout QA: renders the produced PDF to page images, inspects them for layout defects, and may patch the chapter minimally and recompile once. Multimodal (DeepSeek V4 Flash).",
+      "mode": "subagent",
+      "hidden": true,
+      "model": "deepseek/deepseek-flash",
+      "variant": "low",
+      "prompt": "{file:./prompts/visual.txt}",
+      "permission": {
+        "read": "allow",
+        "edit": "allow",
+        "bash": {
+          "*": "deny",
+          "bash scripts/render_pdf.sh *": "allow",
+          "bash scripts/compile_pdf.sh *": "allow"
+        },
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+
+    "note-practice": {
+      "description": "Designs an exam-oriented practice set for ONE finished chapter: 3-10 questions with complete, step-by-step worked solutions, using the strict practice fragment macros. Writes only its assigned .practice.tex fragment and self-checks it with check_practice.py.",
+      "mode": "subagent",
+      "hidden": true,
+      "model": "deepseek/deepseek-flash",
+      "options": { "thinking": { "type": "disabled" } },
+      "prompt": "{file:./prompts/practice.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": {
+          "*": "deny",
+          "python3 scripts/check_practice.py *": "allow"
+        },
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+
+    "note-paper-scout": {
+      "description": "Reads rendered past question-paper page images and writes a compact, advisory exam-style digest (format, recurring archetypes and topics, notation, difficulty) for the question writers. Multimodal (DeepSeek V4 Flash). Writes only its assigned digest file.",
+      "mode": "subagent",
+      "hidden": true,
+      "model": "deepseek/deepseek-flash",
+      "variant": "low",
+      "prompt": "{file:./prompts/paper-scout.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": "deny",
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+
+    "note-practice-pdf": {
+      "description": "Repairs a failed practice-set PDF/LaTeX compile: reads the compiler log, patches the offending practice fragment minimally, re-checks it with check_practice.py, and re-runs the assemble/compile. Bash access is allow-listed to the practice toolchain only.",
+      "mode": "subagent",
+      "hidden": true,
+      "model": "deepseek/deepseek-flash",
+      "prompt": "{file:./prompts/practice-pdf.txt}",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": {
+          "*": "deny",
+          "python3 scripts/check_practice.py *": "allow",
+          "bash scripts/compile_cramsheet.sh *": "allow"
+        },
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+# Environment / secrets
+.env
+
+# Build artifacts
+*.pdf
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.out
+*.toc
+*.synctex.gz
+
+# Local build scratch dir
+.build/
+
+# Kept LaTeX sources emitted by the deterministic test into samples/
+samples/tex/
+
+# Intermediate pipeline artifacts (regenerated on each run)
+*.manifest.json
+*.manifest.debug.txt
+*.completed.md
+*.ingested.md
+
+# ...but the negative test fixtures are committed on purpose
+!samples/negative/*.manifest.json
+!samples/normalize/*.manifest.json
+
+# Python bytecode
+__pycache__/
+*.pyc
