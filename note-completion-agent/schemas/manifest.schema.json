@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://note-completion-agent/schemas/manifest.schema.json",
+  "title": "Note-completion manifest",
+  "description": "Structured plan produced by the note-completion pipeline's planning step and consumed, section-by-section, by its writing step. Optional arrays/objects carry explicit defaults so downstream consumers can treat absent fields as empty rather than null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["chapter_title", "sections"],
+  "properties": {
+    "chapter_title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Title of the chapter the notes become."
+    },
+    "course": {
+      "type": "string",
+      "default": "",
+      "description": "Optional course name shown on the PDF title page (e.g. 'Classical Mechanics'). Empty means omit the line."
+    },
+    "subtitle": {
+      "type": "string",
+      "default": "",
+      "description": "Optional one-line subtitle / blurb shown on the PDF title page. Empty means omit it."
+    },
+    "prerequisites": {
+      "type": "string",
+      "default": "",
+      "description": "Optional chapter-level prerequisites note, rendered as a 'Prerequisites' box before the first section. Include only when the source relies on prior material; empty means omit the box."
+    },
+    "sections": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "summary", "items"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "title": { "type": "string", "minLength": 1 },
+          "summary": {
+            "type": "string",
+            "default": "",
+            "description": "One-line summary used in the writer's cross-section index."
+          },
+          "intro": {
+            "type": "string",
+            "default": "",
+            "description": "Optional 1-3 sentence unboxed opening paragraph that states the through-line of the section. The writer emits it directly under the section heading, before the first callout. Empty means no intro."
+          },
+          "looking_ahead": {
+            "type": "string",
+            "default": "",
+            "description": "Optional forward-looking note for this section, rendered as a 'Looking ahead' box at its end. Include only when the source motivates a forward pointer; empty means omit the box."
+          },
+          "items": {
+            "type": "array",
+            "default": [],
+            "items": { "$ref": "#/$defs/item" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "source_reference"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Stable, content-derived slug. Unique across the manifest. Becomes the Obsidian ^block-id in the output."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["axiom", "definition", "theorem", "lemma", "proof", "example", "counterexample", "exercise", "solution", "remark"],
+          "description": "Maps to the Obsidian callout type used for this block. One item is one atomic idea: a definition introduces exactly one notion, a theorem/lemma states exactly one result, a proof proves exactly one theorem/lemma, an example is one worked example, a counterexample is one worked counterexample, an exercise is one exercise and its sibling solution one solution, a remark is one piece of commentary."
+        },
+        "proves": {
+          "type": "string",
+          "default": "",
+          "description": "Required for type 'proof': the id of the theorem/lemma item this proof proves. Must name an item of type theorem or lemma that appears earlier in the same section. Must be empty for every other type."
+        },
+        "source_reference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What in the raw notes this corresponds to (e.g. 'item 4' or the literal fragment)."
+        },
+        "resolved_links": {
+          "type": "array",
+          "default": [],
+          "description": "Every 'item N' / backreference found in this item, resolved to a target id.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["target_id", "scope"],
+            "properties": {
+              "target_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Id of the item this reference points to."
+              },
+              "scope": {
+                "type": "string",
+                "enum": ["internal", "external"],
+                "default": "internal",
+                "description": "internal = same chapter/file (writer emits [[#^id|...]]); external = another chapter (writer emits [[target_chapter#^id|...]])."
+              },
+              "target_chapter": {
+                "type": "string",
+                "default": "",
+                "description": "Required when scope is external: the chapter/file the target lives in."
+              },
+              "context": {
+                "type": "string",
+                "default": "",
+                "description": "Why this link exists / what descriptive link text to write."
+              }
+            }
+          }
+        },
+        "requires": {
+          "type": "array",
+          "default": [],
+          "description": "Logical dependencies: every previously established result or definition this item's own prose invokes and relies on. Unlike resolved_links (a source backreference, which may point forward in the notes), a 'requires' target MUST be established strictly earlier in the chapter (or in a prior chapter), so the exposition stays sequential and self-contained. The writer must cite every entry as a wikilink at the point of use and show the connecting step; an assertion whose justification is neither a definition/axiom, nor this item's own proof, nor a cited requires target, does not belong in the output.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["target_id"],
+            "properties": {
+              "target_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Id of the earlier item this item depends on."
+              },
+              "target_chapter": {
+                "type": "string",
+                "default": "",
+                "description": "Empty for a target in this same chapter; otherwise the prior chapter/file the target lives in."
+              },
+              "use": {
+                "type": "string",
+                "default": "",
+                "description": "Short note: which result/definition is used and where."
+              }
+            }
+          }
+        },
+        "resolution_notes": {
+          "type": "string",
+          "default": "",
+          "description": "Present only when a source backreference was ambiguous: the ambiguity and the best-guess resolution, so the writer never has to guess."
+        },
+        "gaps": {
+          "type": "array",
+          "default": [],
+          "description": "Small missing pieces of THIS item's own single notion (one definition clause, one proof step, one justification) to be supplied from domain knowledge. A gap is never a dumping ground: it must not introduce a second definition, theorem, proof, example, or remark -- that is its own item. A statement item (axiom/definition/theorem/lemma) should carry at most one gap, and a proof/derivation gap must live on the sibling 'proof' item, not on the statement.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "fill_instruction"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "Unique gap id; the orchestrator verifies each one was actually filled."
+              },
+              "fill_instruction": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What needs to be supplied -- never the filled content itself."
+              }
+            }
+          }
+        },
+        "figures": {
+          "type": "array",
+          "default": [],
+          "description": "Figures the exposition should contain, chosen for their pedagogical value rather than copied from the source. Include a figure even when the notes have none when it materially clarifies an idea; omit a source sketch that adds nothing. At most one per item (an 'example' may carry more); an item needing several figures is really several items.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "engine", "description"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "engine": {
+                "type": "string",
+                "enum": ["tikz", "tikz-cd", "pgfplots", "quantikz", "python"],
+                "description": "Most efficient rendering engine: tikz (schematics), tikz-cd (commutative diagrams), pgfplots (function/data plots), quantikz (quantum circuits), python (matplotlib/networkx; exports to LaTeX by default, image fallback)."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Constructive spec: what the figure must convey -- the key labels, relationships, and intended layout -- not a transcription of a source sketch. The figure stage designs the clearest correct visual from this, it does not reproduce the original."
+              },
+              "reason": {
+                "type": "string",
+                "default": "",
+                "description": "One-line pedagogical justification for including this figure (why it helps the reader)."
+              },
+              "template": {
+                "type": "string",
+                "description": "Optional name of a parameterized archetype renderer (see scripts/figure_templates). When set, the figure is rendered deterministically from `params` with no LLM or vision loop; when empty, the figure stage designs it free-form. Must name a registered template."
+              },
+              "params": {
+                "type": "object",
+                "default": {},
+                "description": "Template parameters, interpreted only when `template` is set. Ignored for free-form figures.",
+                "additionalProperties": true
+              },
+              "source": {
+                "type": "string",
+                "enum": ["template", "library", "freeform", "crop"],
+                "default": "freeform",
+                "description": "How the figure was produced: freeform (LLM-generated), template (deterministic archetype), library (reused stored asset), or crop (embedded source region). Audit metadata; not required for a correct build."
+              },
+              "page": {
+                "type": "integer",
+                "description": "Optional 1-based source page used only as a reference for correct labels/notation (the transcript has '## Page N' headings). Omit it for figures with no source counterpart or when the page is unknown."
+              }
+            }
+          }
+        },
+        "illegible_marks": {
+          "type": "array",
+          "default": [],
+          "description": "Illegible/uncertain marks in the source and their best-guess readings.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["location", "best_guess", "confidence"],
+            "properties": {
+              "location": { "type": "string", "minLength": 1 },
+              "best_guess": { "type": "string", "minLength": 1 },
+              "confidence": {
+                "type": "string",
+                "enum": ["high", "medium", "low"],
+                "default": "low"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

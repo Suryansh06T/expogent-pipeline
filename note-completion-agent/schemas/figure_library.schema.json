@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://note-completion-agent/schemas/figure_library.schema.json",
+  "title": "Figure reuse library index",
+  "description": "Content-addressed index of reusable, already-compile-checked figure snippets. Generated and maintained by scripts/figure_library.py. A hit lets the resolver copy an asset instead of paying for an LLM figure call and its vision/repair loop.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "figstyle_version", "entries"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Index format version; bump when the entry shape changes."
+    },
+    "figstyle_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Hash of tex/figstyle.tex plus figstyle.py at the time the library was initialized. Keys compute against this so a style change invalidates cached assets instead of silently reusing a stale look."
+    },
+    "entries": {
+      "type": "object",
+      "description": "Map from reuse key to asset metadata.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["engine", "description", "asset", "figstyle_version"],
+        "properties": {
+          "engine": {
+            "type": "string",
+            "description": "Figure engine the asset was authored for (tikz, tikz-cd, pgfplots, python)."
+          },
+          "description": {
+            "type": "string",
+            "description": "Prose description the key was derived from."
+          },
+          "asset": {
+            "type": "string",
+            "minLength": 1,
+            "description": "File name of the stored LaTeX snippet, relative to the library directory."
+          },
+          "figstyle_version": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Style hash the asset is valid for."
+          }
+        }
+      }
+    }
+  }
+}
