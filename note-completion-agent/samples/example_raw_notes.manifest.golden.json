@@ -1,0 +1,326 @@
+{
+  "chapter_title": "Normed Spaces and Completeness",
+  "sections": [
+    {
+      "id": "normed-spaces-basics",
+      "title": "Normed spaces and the induced metric",
+      "summary": "Definition of a normed space, its induced metric, the reverse triangle inequality, and Banach spaces.",
+      "intro": "A norm abstracts the notion of length on a vector space, and it canonically induces a metric. This section fixes that vocabulary and records the basic inequality that the later completeness arguments rely on.",
+      "items": [
+        {
+          "id": "normed-space",
+          "type": "definition",
+          "source_reference": "item 1",
+          "resolved_links": [],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "norm-induced-metric",
+          "type": "definition",
+          "source_reference": "item 2",
+          "resolved_links": [
+            {
+              "target_id": "normed-space",
+              "scope": "internal",
+              "context": "the normed space whose metric is being induced"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "reverse-triangle-inequality",
+          "type": "theorem",
+          "source_reference": "item 3",
+          "resolved_links": [
+            {
+              "target_id": "normed-space",
+              "scope": "internal",
+              "context": "the norm axioms used in the proof"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "reverse-triangle-inequality-proof",
+          "type": "proof",
+          "proves": "reverse-triangle-inequality",
+          "source_reference": "item 3 (in-class proof)",
+          "resolved_links": [
+            {
+              "target_id": "reverse-triangle-inequality",
+              "scope": "internal",
+              "context": "the statement being proved"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "norm-is-lipschitz",
+          "type": "remark",
+          "source_reference": "item 3 (final sentence)",
+          "resolved_links": [
+            {
+              "target_id": "reverse-triangle-inequality",
+              "scope": "internal",
+              "context": "the inequality that makes the norm 1-Lipschitz"
+            }
+          ],
+          "requires": [
+            {
+              "target_id": "reverse-triangle-inequality",
+              "use": "the reverse triangle inequality is exactly the 1-Lipschitz estimate for the norm"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "banach-space",
+          "type": "definition",
+          "source_reference": "item 4",
+          "resolved_links": [
+            {
+              "target_id": "norm-induced-metric",
+              "scope": "internal",
+              "context": "completeness is meant with respect to the induced metric"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "euclidean-norm-example",
+          "type": "example",
+          "source_reference": "supplied by the planner to illustrate the norm axioms",
+          "resolved_links": [
+            {
+              "target_id": "normed-space",
+              "scope": "internal",
+              "context": "the norm axioms verified by the Euclidean norm"
+            },
+            {
+              "target_id": "norm-induced-metric",
+              "scope": "internal",
+              "context": "the metric induced by the Euclidean norm"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        }
+      ]
+    },
+    {
+      "id": "completeness-classical-examples",
+      "title": "Classical examples, the absolute-convergence criterion, and the completion",
+      "summary": "Completeness of the classical function spaces, the boxed Banach criterion, the related homework exercise, and uniqueness of the completion.",
+      "intro": "With the vocabulary in place, this section establishes the completeness of the standard examples, characterizes completeness through absolute convergence, and identifies the completion of an arbitrary normed space.",
+      "items": [
+        {
+          "id": "finite-dim-complete",
+          "type": "theorem",
+          "source_reference": "item 5(a)",
+          "resolved_links": [
+            {
+              "target_id": "banach-space",
+              "scope": "internal",
+              "context": "the property these spaces are asserted to have"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "finite-dim-complete-proof",
+          "type": "proof",
+          "proves": "finite-dim-complete",
+          "source_reference": "item 5(a) (justification)",
+          "resolved_links": [
+            {
+              "target_id": "finite-dim-complete",
+              "scope": "internal",
+              "context": "the statement being proved"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "c01-complete",
+          "type": "theorem",
+          "source_reference": "item 5(b)",
+          "resolved_links": [
+            {
+              "target_id": "banach-space",
+              "scope": "internal",
+              "context": "the property asserted of C([0,1])"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "c01-complete-proof",
+          "type": "proof",
+          "proves": "c01-complete",
+          "source_reference": "item 5(b) (uniform limit argument)",
+          "resolved_links": [
+            {
+              "target_id": "c01-complete",
+              "scope": "internal",
+              "context": "the statement being proved"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "c1-not-complete",
+          "type": "counterexample",
+          "source_reference": "item 5(c)",
+          "resolved_links": [
+            {
+              "target_id": "c01-complete",
+              "scope": "internal",
+              "context": "the same space of continuous functions, but one derivative smoother"
+            }
+          ],
+          "gaps": [
+            {
+              "id": "c1-sup-norm-counterexample",
+              "fill_instruction": "Reconstruct, cleanly and in full, the counterexample showing C^1([0,1]) with the supremum norm is not complete: state f_n(x) = sqrt((x - 1/2)^2 + n^{-2}), verify each f_n lies in C^1([0,1]), prove the sequence is Cauchy with respect to the supremum norm by showing it converges uniformly to x ↦ |x - 1/2| with sup-distance exactly 1/n, and note that this uniform limit is not differentiable at 1/2 and hence not in C^1([0,1])."
+            }
+          ],
+          "figures": [],
+          "illegible_marks": [
+            {
+              "location": "item 5(c), the struck-out attempt for C^1([0,1])",
+              "best_guess": "confirm the intended example: f_n(x) = sqrt((x - 1/2)^2 + n^{-2}) converges uniformly to |x - 1/2|, which is not in C^1([0,1])",
+              "confidence": "medium"
+            }
+          ]
+        },
+        {
+          "id": "absolute-convergence-criterion",
+          "type": "theorem",
+          "source_reference": "item 6 (boxed result)",
+          "resolved_links": [
+            {
+              "target_id": "reverse-triangle-inequality",
+              "scope": "internal",
+              "context": "the tail estimate that makes the partial sums Cauchy uses the reverse triangle inequality"
+            },
+            {
+              "target_id": "banach-space",
+              "scope": "internal",
+              "context": "completeness is defined for Banach spaces via this theorem's hypothesis"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "absolute-convergence-criterion-proof",
+          "type": "proof",
+          "proves": "absolute-convergence-criterion",
+          "source_reference": "item 6 (proof)",
+          "resolved_links": [
+            {
+              "target_id": "absolute-convergence-criterion",
+              "scope": "internal",
+              "context": "the statement being proved"
+            },
+            {
+              "target_id": "reverse-triangle-inequality",
+              "scope": "internal",
+              "context": "the tail bound used in the forward direction"
+            }
+          ],
+          "gaps": [
+            {
+              "id": "criterion-cauchy-tail-bound",
+              "fill_instruction": "Write out the missing (=>) direction in full: show that if sum ||x_n|| converges then the partial sums of sum x_n form a Cauchy sequence, by bounding ||S_m - S_n|| with the tail sum and the reverse triangle inequality, then conclude convergence in the Banach space."
+            }
+          ],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "uniform-convergence-l1-exercise",
+          "type": "exercise",
+          "source_reference": "item 7 (homework HW2 #3)",
+          "resolved_links": [
+            {
+              "target_id": "c1-not-complete",
+              "scope": "internal",
+              "context": "the exercise asks for an L1-norm analogue of the non-completeness phenomenon from item 5(c)"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "uniform-convergence-l1-solution",
+          "type": "solution",
+          "source_reference": "supplied by the planner to solve the preceding exercise",
+          "resolved_links": [
+            {
+              "target_id": "uniform-convergence-l1-exercise",
+              "scope": "internal",
+              "context": "the exercise solved here"
+            }
+          ],
+          "gaps": [],
+          "figures": [],
+          "illegible_marks": []
+        },
+        {
+          "id": "completion-uniqueness",
+          "type": "remark",
+          "source_reference": "item 8",
+          "resolved_links": [
+            {
+              "target_id": "metric-completion",
+              "scope": "external",
+              "target_chapter": "metric-spaces",
+              "context": "existence of the completion comes from the metric completion constructed in the earlier chapter"
+            }
+          ],
+          "requires": [
+            {
+              "target_id": "metric-completion",
+              "target_chapter": "metric-spaces",
+              "use": "the metric completion supplies the existence and universal property of the completion of X"
+            }
+          ],
+          "gaps": [],
+          "figures": [
+            {
+              "id": "completion-unique-iso",
+              "engine": "tikz-cd",
+              "description": "Commutative triangle. Bottom-left node is X, top node is the completion X-hat, bottom-right node is Y (a Banach space with an isometric, dense inclusion of X). Left edge X -> X-hat is the isometric dense embedding iota pointing up-right; bottom edge X -> Y is the isometric dense embedding j pointing right; right edge X-hat -> Y is a dashed arrow labeled 'unique isometric isomorphism' pointing up-left. Layout: X bottom-left, X-hat top center, Y bottom-right.",
+              "reason": "The universal property of the completion is clearest as a single commutative diagram."
+            }
+          ],
+          "illegible_marks": []
+        }
+      ]
+    }
+  ]
+}
