@@ -1,0 +1,17 @@
+{
+  "chapter_title": "Exercise Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Exercise with no following solution.",
+      "items": [
+        {
+          "id": "ex-a",
+          "type": "exercise",
+          "source_reference": "item 1"
+        }
+      ]
+    }
+  ]
+}

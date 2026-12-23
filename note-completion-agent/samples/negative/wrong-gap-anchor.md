@@ -1,0 +1,7 @@
+## Section One
+
+> [!theorem] A Theorem
+> Here is a substantial filled body of text that is clearly longer than the forty-character minimum used by the output checker.
+> ^item-a
+
+^gap-one

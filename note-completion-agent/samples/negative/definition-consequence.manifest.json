@@ -1,0 +1,17 @@
+{
+  "chapter_title": "Definition Consequence Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Definition that asserts a provable consequence, which must be a separate theorem.",
+      "items": [
+        {
+          "id": "def-a",
+          "type": "definition",
+          "source_reference": "item 1"
+        }
+      ]
+    }
+  ]
+}

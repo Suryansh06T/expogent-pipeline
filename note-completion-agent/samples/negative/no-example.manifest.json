@@ -1,0 +1,17 @@
+{
+  "chapter_title": "No Example Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Section that defines a notion with no example or counterexample.",
+      "items": [
+        {
+          "id": "def-a",
+          "type": "definition",
+          "source_reference": "item 1"
+        }
+      ]
+    }
+  ]
+}

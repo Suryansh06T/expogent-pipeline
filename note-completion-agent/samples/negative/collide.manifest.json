@@ -1,0 +1,23 @@
+{
+  "chapter_title": "Negative Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Minimal section whose gap id collides with its item id.",
+      "items": [
+        {
+          "id": "item-a",
+          "type": "theorem",
+          "source_reference": "item 1",
+          "gaps": [
+            {
+              "id": "item-a",
+              "fill_instruction": "Supply the missing proof step."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

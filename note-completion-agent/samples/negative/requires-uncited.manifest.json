@@ -1,0 +1,28 @@
+{
+  "chapter_title": "Uncited Requires Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "A remark that declares a dependency but never cites it.",
+      "items": [
+        {
+          "id": "def-a",
+          "type": "definition",
+          "source_reference": "item 1"
+        },
+        {
+          "id": "rem-b",
+          "type": "remark",
+          "source_reference": "item 2",
+          "requires": [
+            {
+              "target_id": "def-a",
+              "use": "the definition the remark invokes"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

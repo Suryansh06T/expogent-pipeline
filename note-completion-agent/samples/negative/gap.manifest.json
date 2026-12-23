@@ -1,0 +1,23 @@
+{
+  "chapter_title": "Negative Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Minimal section used to exercise gap-coverage checks.",
+      "items": [
+        {
+          "id": "item-a",
+          "type": "theorem",
+          "source_reference": "item 1",
+          "gaps": [
+            {
+              "id": "gap-one",
+              "fill_instruction": "Supply the missing proof step."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

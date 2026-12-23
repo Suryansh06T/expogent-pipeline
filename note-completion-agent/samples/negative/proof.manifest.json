@@ -1,0 +1,23 @@
+{
+  "chapter_title": "Negative Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Minimal section used to exercise proof-link integrity checks.",
+      "items": [
+        {
+          "id": "item-a",
+          "type": "theorem",
+          "source_reference": "item 1"
+        },
+        {
+          "id": "item-a-proof",
+          "type": "proof",
+          "proves": "does-not-exist",
+          "source_reference": "item 1 (proof)"
+        }
+      ]
+    }
+  ]
+}

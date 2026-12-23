@@ -1,0 +1,26 @@
+{
+  "chapter_title": "Figure Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Section used to exercise the figure-block check.",
+      "items": [
+        {
+          "id": "item-a",
+          "type": "remark",
+          "source_reference": "item 1",
+          "figures": [
+            {
+              "id": "comm-figure",
+              "engine": "tikz-cd",
+              "description": "A commutative triangle with X at bottom-left, X-hat at top, and Y at bottom-right.",
+              "reason": "Shows the factorization X -> X-hat -> Y at a glance.",
+              "page": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

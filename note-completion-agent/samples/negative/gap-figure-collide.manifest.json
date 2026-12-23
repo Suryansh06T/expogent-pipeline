@@ -1,0 +1,31 @@
+{
+  "chapter_title": "Negative Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Minimal section whose gap id collides with its figure id.",
+      "items": [
+        {
+          "id": "item-a",
+          "type": "theorem",
+          "source_reference": "item 1",
+          "gaps": [
+            {
+              "id": "shared-anchor",
+              "fill_instruction": "Supply the missing hypothesis."
+            }
+          ],
+          "figures": [
+            {
+              "id": "shared-anchor",
+              "engine": "tikz",
+              "description": "A figure whose id clashes with the gap anchor.",
+              "reason": "Exercises the gap/figure namespace collision."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

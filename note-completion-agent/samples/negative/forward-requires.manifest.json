@@ -1,0 +1,40 @@
+{
+  "chapter_title": "Forward Requires Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "First result depends on a result that is only established later.",
+      "items": [
+        {
+          "id": "thm-early",
+          "type": "theorem",
+          "source_reference": "item 1",
+          "requires": [
+            {
+              "target_id": "thm-late",
+              "use": "a result that is only proved later in the section"
+            }
+          ]
+        },
+        {
+          "id": "thm-early-proof",
+          "type": "proof",
+          "proves": "thm-early",
+          "source_reference": "item 1 (proof)"
+        },
+        {
+          "id": "thm-late",
+          "type": "theorem",
+          "source_reference": "item 2"
+        },
+        {
+          "id": "thm-late-proof",
+          "type": "proof",
+          "proves": "thm-late",
+          "source_reference": "item 2 (proof)"
+        }
+      ]
+    }
+  ]
+}

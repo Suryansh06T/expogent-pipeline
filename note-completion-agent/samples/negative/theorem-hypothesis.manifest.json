@@ -1,0 +1,17 @@
+{
+  "chapter_title": "Theorem Hypothesis Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Bare theorem statement with no explicit hypothesis.",
+      "items": [
+        {
+          "id": "thm-a",
+          "type": "theorem",
+          "source_reference": "item 1"
+        }
+      ]
+    }
+  ]
+}

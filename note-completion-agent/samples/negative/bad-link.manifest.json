@@ -1,0 +1,24 @@
+{
+  "chapter_title": "Negative Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Minimal section used to exercise referential-integrity checks.",
+      "items": [
+        {
+          "id": "item-a",
+          "type": "definition",
+          "source_reference": "item 1",
+          "resolved_links": [
+            {
+              "target_id": "does-not-exist",
+              "scope": "internal",
+              "context": "dangling link that validate_manifest.py must reject"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

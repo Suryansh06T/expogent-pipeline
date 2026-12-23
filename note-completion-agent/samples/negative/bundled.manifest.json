@@ -1,0 +1,68 @@
+{
+  "chapter_title": "Bundled Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Manifest with the atomicity/proof-separation smells the warnings must surface.",
+      "items": [
+        {
+          "id": "def-a",
+          "type": "definition",
+          "source_reference": "item 1"
+        },
+        {
+          "id": "thm-a",
+          "type": "theorem",
+          "source_reference": "item 2",
+          "gaps": [
+            {
+              "id": "gap-form",
+              "fill_instruction": "State both forms explicitly."
+            },
+            {
+              "id": "gap-derive",
+              "fill_instruction": "Supply the derivation of the result from first principles."
+            }
+          ]
+        },
+        {
+          "id": "rem-a",
+          "type": "remark",
+          "source_reference": "item 3",
+          "figures": [
+            {
+              "id": "fig-1",
+              "engine": "tikz",
+              "description": "First configuration.",
+              "reason": "Shows the first configuration."
+            },
+            {
+              "id": "fig-2",
+              "engine": "tikz",
+              "description": "Second configuration.",
+              "reason": "Shows the second configuration."
+            }
+          ]
+        },
+        {
+          "id": "def-b",
+          "type": "definition",
+          "source_reference": "item 4"
+        },
+        {
+          "id": "thm-b",
+          "type": "theorem",
+          "source_reference": "item 5",
+          "resolved_links": [
+            {
+              "target_id": "def-b",
+              "scope": "internal",
+              "context": "uses def-b, which is defined later in the section"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

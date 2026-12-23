@@ -1,0 +1,17 @@
+{
+  "chapter_title": "Statement Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Minimal manifest whose theorem is rendered with an embedded proof.",
+      "items": [
+        {
+          "id": "item-a",
+          "type": "theorem",
+          "source_reference": "item 1"
+        }
+      ]
+    }
+  ]
+}
