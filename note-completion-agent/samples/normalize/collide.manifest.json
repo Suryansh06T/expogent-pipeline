@@ -1,0 +1,50 @@
+{
+  "chapter_title": "Normalize Fixture",
+  "sections": [
+    {
+      "id": "section-one",
+      "title": "Section One",
+      "summary": "Section whose gap/figure ids collide with item ids and each other.",
+      "items": [
+        {
+          "id": "item-a",
+          "type": "theorem",
+          "source_reference": "item 1",
+          "gaps": [
+            {
+              "id": "item-a",
+              "fill_instruction": "Supply the missing hypothesis."
+            }
+          ],
+          "figures": [
+            {
+              "id": "item-a",
+              "engine": "tikz",
+              "description": "A figure whose id clashes with its own item id.",
+              "reason": "Exercises an item/figure namespace collision."
+            }
+          ]
+        },
+        {
+          "id": "item-b",
+          "type": "example",
+          "source_reference": "item 2",
+          "gaps": [
+            {
+              "id": "shared-gap",
+              "fill_instruction": "Supply the missing clause."
+            }
+          ],
+          "figures": [
+            {
+              "id": "shared-gap",
+              "engine": "tikz",
+              "description": "A figure whose id clashes with an earlier gap id.",
+              "reason": "Exercises a gap/figure namespace collision."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
