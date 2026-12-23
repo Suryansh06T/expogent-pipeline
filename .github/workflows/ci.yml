@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, compile, tests, manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Byte-compile Python sources
+        run: python -m compileall -q note-completion-agent/scripts note-cramsheet-agent/scripts tools
+
+      - name: Run deterministic self-tests
+        run: python note-completion-agent/scripts/selftest.py
+
+      - name: Validate every live manifest
+        run: |
+          dirs=""
+          [ -d Output ] && dirs="$dirs Output"
+          [ -d Vam/Output ] && dirs="$dirs Vam/Output"
+          if [ -n "$dirs" ]; then
+            python tools/migrate_manifests.py $dirs --json > /dev/null
+          else
+            echo "No Output/ trees found; skipping live manifest validation."
+          fi
+
+      - name: Check cramsheet golden fixture
+        run: python note-cramsheet-agent/scripts/check_cramsheet.py note-cramsheet-agent/samples/cram/golden.cram.tex
+
+      - name: Check cramsheet rejected fixtures
+        run: |
+          for f in note-cramsheet-agent/samples/cram/bad-*.cram.tex; do
+            if python note-cramsheet-agent/scripts/check_cramsheet.py "$f"; then
+              echo "Expected fixture to fail validation: $f"
+              exit 1
+            fi
+          done
